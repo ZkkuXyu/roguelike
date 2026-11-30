@@ -14,7 +14,9 @@ Clone the repo and run it directly — no dependenci
 (it uses the standard library's `curses` module):
 
 git clone https://github.com/ZkkuXyu/roguelike.git
+
 cd roguelike
+
 python3 main.py
 
 Needs a real terminal (not a piped/non-interactive
