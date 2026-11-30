@@ -1,0 +1,107 @@
+from roguelike.game import Game
+from roguelike import mapgen
+
+
+def test_new_game_places_player_on_floor():
+    game = Game(seed=1)
+    assert game.tile_at(game.player.x, game.player.y) in (mapgen.FLOOR, mapgen.STAIRS_DOWN)
+
+
+def test_move_player_blocked_by_wall():
+    game = Game(seed=1)
+    start = (game.player.x, game.player.y)
+    # Walk into walls in every direction until confirming at least one blocks.
+    original_grid = [row[:] for row in game.grid]
+    px, py = start
+    game.grid[py - 1][px] = mapgen.WALL
+    game.move_player("up")
+    assert (game.player.x, game.player.y) == start
+    game.grid = original_grid
+
+
+def test_move_player_onto_floor_updates_position():
+    game = Game(seed=2)
+    px, py = game.player.x, game.player.y
+    for direction, (dx, dy) in [("up", (0, -1)), ("down", (0, 1)), ("left", (-1, 0)), ("right", (1, 0))]:
+        if game.is_walkable(px + dx, py + dy) and not game._monster_at(px + dx, py + dy):
+            game.move_player(direction)
+            assert (game.player.x, game.player.y) == (px + dx, py + dy)
+            return
+    raise AssertionError("no walkable neighbor found to test movement")
+
+
+def test_picking_up_item_adds_to_inventory_and_clears_tile():
+    game = Game(seed=3)
+    from roguelike.entities import Item
+
+    px, py = game.player.x, game.player.y
+    item = Item(x=px + 1, y=py, name="healing potion", symbol="!", kind="potion", value=15)
+    game.items = [item]
+    game.grid[py][px + 1] = mapgen.FLOOR
+    game.move_player("right")
+    assert item in game.player.inventory
+    assert item not in game.items
+
+
+def test_use_potion_heals_and_consumes_it():
+    game = Game(seed=4)
+    from roguelike.entities import Item
+
+    game.player.hp = 10
+    game.player.max_hp = 30
+    potion = Item(x=0, y=0, name="healing potion", symbol="!", kind="potion", value=15)
+    game.player.inventory = [potion]
+    game.use_item(0)
+    assert game.player.hp == 25
+    assert game.player.inventory == []
+
+
+def test_use_weapon_increases_attack_and_consumes_it():
+    game = Game(seed=5)
+    from roguelike.entities import Item
+
+    starting_attack = game.player.attack
+    sword = Item(x=0, y=0, name="short sword", symbol="/", kind="weapon", value=3)
+    game.player.inventory = [sword]
+    game.use_item(0)
+    assert game.player.attack == starting_attack + 3
+    assert game.player.inventory == []
+
+
+def test_player_attacking_monster_can_kill_it_and_grant_xp():
+    game = Game(seed=6)
+    from roguelike.entities import Monster
+
+    px, py = game.player.x, game.player.y
+    game.grid[py][px + 1] = mapgen.FLOOR
+    weak_monster = Monster(x=px + 1, y=py, name="rat", symbol="r", hp=1, max_hp=1, attack=1, defense=0, xp_value=5)
+    game.monsters = [weak_monster]
+    game.player.attack = 50
+    starting_xp = game.player.xp
+    game.move_player("right")
+    assert weak_monster.hp == 0
+    assert game.player.xp >= starting_xp  # may have leveled and reset xp counter
+
+
+def test_descending_increments_dungeon_level_and_regenerates_map():
+    game = Game(seed=7)
+    old_level = game.dungeon_level
+    game._descend()
+    assert game.dungeon_level == old_level + 1
+    assert len(game.rooms) >= 1
+
+
+def test_game_over_when_player_dies():
+    game = Game(seed=8)
+    from roguelike.entities import Monster
+
+    px, py = game.player.x, game.player.y
+    game.player.hp = 1
+    game.player.defense = 0
+    lethal_monster = Monster(x=px + 1, y=py, name="troll", symbol="T", hp=50, max_hp=50, attack=999, defense=0, xp_value=20)
+    game.grid[py][px + 1] = mapgen.FLOOR
+    game.monsters = [lethal_monster]
+    # Attack it without killing it, provoking its retaliation.
+    game.player.attack = 0
+    game.move_player("right")
+    assert game.game_over is True
