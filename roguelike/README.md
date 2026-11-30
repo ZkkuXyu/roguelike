@@ -10,11 +10,21 @@ A small procedurally-generated dungeon crawler for the terminal, built with Pyth
 > actually sitting down and playing it. Expect rough edges that automated testing wouldn't
 > catch, like balance, feel, or UX issues.
 
-## Run
+## Getting started
+
+Clone the repo and run it directly — no dependencies beyond Python 3 itself
+(it uses the standard library's `curses` module):
 
 ```
+git clone https://github.com/ZkkuXyu/roguelike.git
+cd roguelike
 python3 main.py
-# or with a fixed dungeon seed:
+```
+
+Needs a real terminal (not a piped/non-interactive shell). Pass `--seed` for
+a reproducible dungeon:
+
+```
 python3 main.py --seed 42
 ```
 
