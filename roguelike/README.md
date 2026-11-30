@@ -2,6 +2,14 @@
 
 A small procedurally-generated dungeon crawler for the terminal, built with Python's `curses`.
 
+> **Built entirely by AI (Claude), and not yet played by a human.** The code, tests, and
+> bug fixes in this repo were all written by Claude Code. It has been exercised through
+> automated testing — a 23-test pytest suite, scripted playthroughs driving the real
+> terminal UI, and input fuzzing (random keys, terminal resizes, Ctrl+C, unusual `TERM`
+> settings) — which caught and fixed several real bugs. What it has *not* had is a human
+> actually sitting down and playing it. Expect rough edges that automated testing wouldn't
+> catch, like balance, feel, or UX issues.
+
 ## Run
 
 ```
