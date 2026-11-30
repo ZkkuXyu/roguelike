@@ -105,3 +105,57 @@ def test_game_over_when_player_dies():
     game.player.attack = 0
     game.move_player("right")
     assert game.game_over is True
+
+
+def test_final_level_spawns_a_single_boss_and_removes_stairs():
+    from roguelike.game import FINAL_LEVEL
+
+    game = Game(seed=9)
+    game.dungeon_level = FINAL_LEVEL - 1
+    game._descend()
+    assert game.dungeon_level == FINAL_LEVEL
+    assert len(game.monsters) == 1
+    assert game.monsters[0].is_boss is True
+    flat = [cell for row in game.grid for cell in row]
+    assert mapgen.STAIRS_DOWN not in flat
+
+
+def test_defeating_the_boss_sets_won():
+    from roguelike.game import FINAL_LEVEL
+    from roguelike.entities import make_boss
+
+    game = Game(seed=10)
+    game.dungeon_level = FINAL_LEVEL
+    px, py = game.player.x, game.player.y
+    game.grid[py][px + 1] = mapgen.FLOOR
+    boss = make_boss(px + 1, py)
+    boss.hp = 1
+    game.monsters = [boss]
+    game.player.attack = 999
+
+    game.move_player("right")
+
+    assert game.won is True
+    assert game.game_over is False
+
+
+def test_move_player_is_noop_once_won():
+    from roguelike.game import FINAL_LEVEL
+    from roguelike.entities import make_boss
+
+    game = Game(seed=11)
+    game.dungeon_level = FINAL_LEVEL
+    px, py = game.player.x, game.player.y
+    game.grid[py][px + 1] = mapgen.FLOOR
+    boss = make_boss(px + 1, py)
+    boss.hp = 1
+    game.monsters = [boss]
+    game.player.attack = 999
+    game.move_player("right")
+    assert game.won is True
+
+    turn_before = game.turn
+    pos_before = (game.player.x, game.player.y)
+    game.move_player("up")
+    assert game.turn == turn_before
+    assert (game.player.x, game.player.y) == pos_before

@@ -47,6 +47,7 @@ class Player(Entity):
 @dataclass
 class Monster(Entity):
     xp_value: int = 5
+    is_boss: bool = False
 
 
 @dataclass
@@ -85,6 +86,14 @@ def make_monster(x: int, y: int, dungeon_level: int, rng) -> Monster:
         defense=df,
         color=color,
         xp_value=int(xp * scale),
+    )
+
+
+def make_boss(x: int, y: int) -> Monster:
+    return Monster(
+        x=x, y=y, name="Dungeon Lord", symbol="L",
+        hp=180, max_hp=180, attack=16, defense=6,
+        color="red", xp_value=0, is_boss=True,
     )
 
 

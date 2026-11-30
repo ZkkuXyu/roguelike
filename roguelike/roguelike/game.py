@@ -4,11 +4,12 @@ import random
 
 from . import mapgen
 from .combat import resolve_attack
-from .entities import Player, make_item, make_monster
+from .entities import Player, make_boss, make_item, make_monster
 
 MAP_WIDTH = 60
 MAP_HEIGHT = 22
 VIEW_RADIUS = 6
+FINAL_LEVEL = 10
 
 DIRECTIONS = {
     "up": (0, -1),
@@ -25,7 +26,7 @@ class Game:
         self.turn = 0
         self.messages: list[str] = []
         self.game_over = False
-        self.won = False  # reserved; this game has no fixed "win", just deeper levels
+        self.won = False
         self.explored: set[tuple[int, int]] = set()
 
         self.player = Player(
@@ -59,6 +60,15 @@ class Game:
                 ix, iy = self._random_floor_in_room(room)
                 if (ix, iy) != stairs_pos and not self._monster_at(ix, iy):
                     self.items.append(make_item(ix, iy, self.rng))
+
+        if self.dungeon_level >= FINAL_LEVEL:
+            self.monsters = []
+            if stairs_pos is not None:
+                self.grid[stairs_pos[1]][stairs_pos[0]] = mapgen.FLOOR
+            boss_room = self.rooms[-1]
+            bx, by = boss_room.center
+            self.monsters.append(make_boss(bx, by))
+            self.log("A monstrous presence blocks the way forward...")
 
     def _find_stairs(self):
         for y, row in enumerate(self.grid):
@@ -112,11 +122,11 @@ class Game:
 
     # -- actions -----------------------------------------------------------
     def move_player(self, direction: str):
-        if self.game_over:
+        if self.game_over or self.won:
             return
         dx, dy = DIRECTIONS[direction]
         self._act_player(dx, dy)
-        if not self.game_over:
+        if not self.game_over and not self.won:
             self._monsters_take_turn()
             self.turn += 1
 
@@ -144,6 +154,11 @@ class Game:
         damage, died = resolve_attack(self.player, monster, self.rng)
         self.log(f"You hit the {monster.name} for {damage}.")
         if died:
+            if monster.is_boss:
+                self.log(f"The {monster.name} falls!")
+                self.log("You have conquered the dungeon. You win!")
+                self.won = True
+                return
             self.log(f"The {monster.name} dies!")
             for message in self.player.gain_xp(monster.xp_value):
                 self.log(message)

@@ -173,6 +173,19 @@ def _draw_game_over(stdscr, game: Game):
     stdscr.getch()
 
 
+def _draw_win_screen(stdscr, game: Game):
+    stdscr.erase()
+    try:
+        stdscr.addstr(0, 0, "You defeated the Dungeon Lord. You win!"[: stdscr.getmaxyx()[1] - 1])
+        stdscr.addstr(1, 0, f"Final level: {game.dungeon_level}, turn {game.turn}, "
+                             f"character level {game.player.level}."[: stdscr.getmaxyx()[1] - 1])
+        stdscr.addstr(3, 0, "Press any key to exit."[: stdscr.getmaxyx()[1] - 1])
+    except curses.error:
+        pass
+    stdscr.refresh()
+    stdscr.getch()
+
+
 def run(stdscr, seed=None):
     try:
         curses.curs_set(0)
@@ -193,6 +206,9 @@ def run(stdscr, seed=None):
 
         if game.game_over:
             _draw_game_over(stdscr, game)
+            return
+        if game.won:
+            _draw_win_screen(stdscr, game)
             return
 
         key = stdscr.getch()
