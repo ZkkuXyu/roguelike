@@ -2,59 +2,82 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="drawer">
+  <div class="page">
     <header class="masthead">
-      <div class="mark">CATALOG</div>
-      <div class="sub">a reading list, kept like an index file</div>
+      <div>
+        <h1 class="wordmark">Catalog</h1>
+        <p class="tagline">a running log of what you're reading</p>
+      </div>
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label="Switch color theme" title="Switch color theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a7 7 0 0 0 10.6 10.6z"></path>
+        </svg>
+      </button>
     </header>
 
-    <section class="card blank-card">
-      <div class="card-number" id="next-number">No. —</div>
+    <section class="panel">
+      <h2 class="panel-label">add an entry</h2>
       <form id="add-form">
-        <label>title
-          <input type="text" name="title" required>
-        </label>
-        <label>url
-          <input type="text" name="url" placeholder="https://" required>
-        </label>
-        <div class="row">
-          <label class="tag-field">tag
-            <input type="text" name="tag" placeholder="essay, paper, later…">
+        <div class="field-row">
+          <label class="field field-wide">
+            <span>title</span>
+            <input type="text" name="title" required>
+          </label>
+          <label class="field">
+            <span>tag</span>
+            <input type="text" name="tag" placeholder="rust, essay, later&hellip;">
           </label>
         </div>
-        <label>note
+        <label class="field">
+          <span>url</span>
+          <input type="text" name="url" placeholder="https://" required>
+        </label>
+        <label class="field">
+          <span>note</span>
           <textarea name="note" rows="2" placeholder="why this is here"></textarea>
         </label>
-        <button type="submit">file it</button>
+        <button type="submit" class="btn btn-primary">add to the log</button>
       </form>
     </section>
 
-    <section class="card filter-card">
-      <div class="card-number">FILTER</div>
-      <div class="filter-presets" id="filter-presets">
-        <button type="button" data-preset="all">all</button>
-        <button type="button" data-preset="unread">unread</button>
-        <button type="button" data-preset="read">read</button>
+    <section class="panel">
+      <h2 class="panel-label">filter</h2>
+      <div class="chip-row" id="filter-presets">
+        <button type="button" data-preset="all" class="chip-btn is-active">all</button>
+        <button type="button" data-preset="unread" class="chip-btn">unread</button>
+        <button type="button" data-preset="read" class="chip-btn">read</button>
       </div>
-      <label>or write your own
+      <div class="console">
+        <div class="console-head">&#402; matches(title, url, note, tag, read)</div>
         <textarea id="filter-script" rows="2" spellcheck="false"
           placeholder='let matches = fn(title, url, note, tag, read) { return tag == &quot;rust&quot; and !read }'></textarea>
-      </label>
-      <div class="row">
-        <button type="button" id="apply-filter">apply</button>
+        <div class="console-foot">
+          <span class="console-hint">a pebble script, run against every entry below</span>
+          <button type="button" id="apply-filter" class="btn btn-ghost">run &#9656;</button>
+        </div>
       </div>
       <div class="filter-error" id="filter-error" hidden></div>
     </section>
 
-    <div class="index" id="index"></div>
-
-    <footer class="colophon">
-      <span id="count">0 entries</span> &middot; sorted newest first
-    </footer>
+    <section class="log-section">
+      <div class="log-header">
+        <h2 class="panel-label" id="count">0 entries</h2>
+        <span class="log-sub">newest first</span>
+      </div>
+      <div class="log" id="index"></div>
+    </section>
   </div>
 
   <script src="/app.js"></script>
