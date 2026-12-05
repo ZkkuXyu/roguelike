@@ -41,6 +41,18 @@ jobs:
         with:
           python-version: "3.13"
 
+      # `maturin develop` (unlike `maturin build`) refuses to run outside
+      # a virtualenv, and checks the VIRTUAL_ENV env var for that - PATH
+      # alone isn't enough (confirmed locally: PATH-only reproduces the
+      # exact "Couldn't find a virtualenv" failure this step fixes).
+      # $GITHUB_ENV/$GITHUB_PATH persist across steps since each step is
+      # otherwise a fresh shell; a plain `source activate` wouldn't.
+      - name: Create a virtualenv for maturin develop
+        run: |
+          python -m venv .venv
+          echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
       - name: Install maturin and pytest
         run: pip install maturin pytest
 
