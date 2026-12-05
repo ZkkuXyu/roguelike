@@ -1,5 +1,6 @@
 from roguelike.game import Game
 from roguelike import mapgen
+from roguelike.entities import Monster
 
 
 def test_new_game_places_player_on_floor():
@@ -159,3 +160,49 @@ def test_move_player_is_noop_once_won():
     game.move_player("up")
     assert game.turn == turn_before
     assert (game.player.x, game.player.y) == pos_before
+
+
+def _wall_off(game, cx, cy, radius=3):
+    for y in range(cy - radius, cy + radius + 1):
+        for x in range(cx - radius, cx + radius + 1):
+            game.grid[y][x] = mapgen.WALL
+
+
+def test_fleeing_monster_escapes_down_a_corridor_that_turns():
+    # Regression test: a monster fleeing straight away from the player used
+    # to only ever consider the single tile directly opposite the player
+    # (degenerating further when exactly row/column-aligned), so a monster
+    # in a corridor that turns a corner would freeze in place instead of
+    # actually escaping down it.
+    game = Game(seed=1)
+    game.monsters = []
+    px, py = game.player.x, game.player.y
+    _wall_off(game, px, py)
+    game.grid[py][px] = mapgen.FLOOR
+    game.grid[py][px + 1] = mapgen.FLOOR  # monster's tile, player exactly to its left (dy=0)
+    game.grid[py - 1][px + 1] = mapgen.FLOOR  # the corridor turns upward here
+    game.grid[py - 2][px + 1] = mapgen.FLOOR
+
+    rat = Monster(x=px + 1, y=py, name="rat", symbol="r", hp=2, max_hp=6, attack=2, defense=0, xp_value=3)
+    game.monsters = [rat]
+
+    game._step_monster_away_from_player(rat)
+    assert (rat.x, rat.y) != (px + 1, py), "fleeing monster should have moved somewhere"
+    assert (rat.x, rat.y) == (px + 1, py - 1), "should have taken the only open escape route"
+
+
+def test_fully_cornered_monster_correctly_has_nowhere_to_flee():
+    # The counterpart to the above: when there genuinely is no escape tile
+    # other than the player's own tile, staying put is correct, not a bug.
+    game = Game(seed=1)
+    game.monsters = []
+    px, py = game.player.x, game.player.y
+    _wall_off(game, px, py)
+    game.grid[py][px] = mapgen.FLOOR
+    game.grid[py][px + 1] = mapgen.FLOOR
+
+    rat = Monster(x=px + 1, y=py, name="rat", symbol="r", hp=2, max_hp=6, attack=2, defense=0, xp_value=3)
+    game.monsters = [rat]
+
+    game._step_monster_away_from_player(rat)
+    assert (rat.x, rat.y) == (px + 1, py)

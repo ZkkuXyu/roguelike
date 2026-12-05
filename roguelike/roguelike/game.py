@@ -230,10 +230,20 @@ class Game:
     def _step_monster_away_from_player(self, monster):
         dx = (monster.x > self.player.x) - (monster.x < self.player.x)
         dy = (monster.y > self.player.y) - (monster.y < self.player.y)
-        if dx == 0 and dy == 0:
-            self._step_monster_random(monster)
-            return
-        candidates = [(monster.x + dx, monster.y + dy), (monster.x + dx, monster.y), (monster.x, monster.y + dy)]
+        # Biased toward directly away from the player, but when dx or dy is
+        # 0 (player exactly aligned on a row/column) these three candidates
+        # degenerate to a single tile, missing a perpendicular escape route
+        # down a corridor that turns - so always fall back to trying every
+        # cardinal direction rather than freezing in place.
+        candidates = [
+            (monster.x + dx, monster.y + dy),
+            (monster.x + dx, monster.y),
+            (monster.x, monster.y + dy),
+            (monster.x, monster.y - 1),
+            (monster.x, monster.y + 1),
+            (monster.x - 1, monster.y),
+            (monster.x + 1, monster.y),
+        ]
         for nx, ny in candidates:
             if (nx, ny) == (monster.x, monster.y):
                 continue
