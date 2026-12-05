@@ -1,23 +1,55 @@
-# roguelike (and friends)
+# catalog
 
-This repo holds a few small, separate projects built side by side:
+A small reading-list web app: Axum + SQLite on the backend, a static HTML/JS
+frontend served from the same process.
 
-- **[`roguelike/`](roguelike)** — a terminal dungeon crawler (Python +
-  curses): procedural dungeons, turn-based combat, leveling, items, and a
-  boss at the bottom. Monster AI is scripted in pebble — see below.
-- **[`catalog/`](catalog)** — a reading-list web app (Rust: Axum +
-  SQLite), with a scriptable smart-filter endpoint, also via pebble.
-- **[`pebble-py/`](pebble-py)** — PyO3 bindings that expose pebble's
-  embedding API to Python; this is how `roguelike` calls pebble scripts.
-- **pebble** — a small scripting language (tree-walking interpreter +
-  bytecode VM) with an embedding API, used by both of the above. It's its
-  own repo: [github.com/ZkkuXyu/pebble](https://github.com/ZkkuXyu/pebble),
-  checked out locally as a `pebble/` sibling folder — not part of this
-  repo's history.
+## Running
 
-Each project has its own README with specifics (setup, API, tests). None
-of them depend on each other except through pebble: `catalog` embeds it
-directly as a Rust crate, `roguelike` reaches it through `pebble-py`.
+```
+cargo run
+```
 
-> Built with Claude Code; see each project's README for details on how
-> it's been tested.
+Listens on `http://127.0.0.1:4780` and creates `catalog.db` next to the
+binary on first run (gitignored — it's local state, not source).
+
+## API
+
+- `GET /api/entries` — list all entries, newest first.
+- `POST /api/entries` — add one: `{ "title", "url", "note", "tag" }`.
+- `POST /api/entries/:id/toggle` — flip an entry's read status.
+- `DELETE /api/entries/:id` — remove an entry.
+- `POST /api/entries/filter` — smart filter, see below.
+
+## Smart filters
+
+Beyond the basic CRUD, `/api/entries/filter` runs a small
+[pebble](../pebble) script against every entry and keeps the ones it
+accepts — a way to express ad-hoc views ("unread rust links", "anything
+tagged 'later'") without a query language. pebble is embedded directly as
+a Rust dependency (`pebble = { path = "../pebble" }` in `Cargo.toml`), via
+its `Script::load`/`call` embedding API.
+
+The script must define a top-level `matches` function:
+
+```
+let matches = fn(title, url, note, tag, read) {
+    return tag == "rust" and !read
+}
+```
+
+```
+curl -X POST localhost:4780/api/entries/filter \
+  -H "Content-Type: application/json" \
+  -d '{"script": "let matches = fn(title, url, note, tag, read) { return tag == \"rust\" and !read }"}'
+```
+
+A script with a syntax/runtime error, or one missing `matches` entirely,
+gets a `400` with `{"error": "..."}` rather than crashing the server —
+`apply_filter` in `src/main.rs` is the testable core of this (see
+`#[cfg(test)] mod tests` at the bottom of the file).
+
+## Tests
+
+```
+cargo test
+```
