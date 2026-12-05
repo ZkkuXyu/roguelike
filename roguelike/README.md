@@ -83,3 +83,9 @@ so this is optional, not a hard dependency.
 ```
 python3 -m pytest
 ```
+
+CI ([`.github/workflows/roguelike-ci.yml`](../.github/workflows/roguelike-ci.yml))
+checks out [pebble](../pebble) as a sibling directory, builds `pebble_py`
+against it, and runs this suite with scripted AI actually active — not
+just the hardcoded fallback — then asserts `scripted_ai.available()` to
+make sure of that.

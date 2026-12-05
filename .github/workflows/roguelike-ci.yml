@@ -1,0 +1,62 @@
+name: roguelike
+
+on:
+  push:
+    paths:
+      - "roguelike/**"
+      - "pebble-py/**"
+      - ".github/workflows/roguelike-ci.yml"
+  pull_request:
+    paths:
+      - "roguelike/**"
+      - "pebble-py/**"
+      - ".github/workflows/roguelike-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out roguelike (this repo)
+        uses: actions/checkout@v4
+
+      # pebble-py's Cargo.toml depends on pebble via `path = "../pebble"`.
+      # pebble lives in its own repo (github.com/ZkkuXyu/pebble), not this
+      # one, so it has to be fetched separately into a sibling directory.
+      - name: Check out pebble
+        uses: actions/checkout@v4
+        with:
+          repository: ZkkuXyu/pebble
+          path: pebble
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: pebble-py
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install maturin and pytest
+        run: pip install maturin pytest
+
+      - name: Build pebble_py and install it into this job's Python
+        working-directory: pebble-py
+        run: maturin develop --release
+
+      - name: Run roguelike's test suite
+        working-directory: roguelike
+        run: python -m pytest -q
+
+      - name: Confirm scripted AI actually ran (not the fallback)
+        working-directory: roguelike
+        run: |
+          python -c "
+          from roguelike import scripted_ai
+          assert scripted_ai.available(), 'pebble_py did not load — tests just ran the hardcoded fallback'
+          print('pebble_py loaded OK')
+          "
