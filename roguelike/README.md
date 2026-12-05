@@ -50,7 +50,33 @@ potions from the floors above.
 - `roguelike/combat.py` — damage resolution
 - `roguelike/game.py` — core game state and rules (no terminal code, fully testable)
 - `roguelike/render_curses.py` — terminal rendering and input loop
-- `tests/` — pytest suite for map generation, combat, entities, and game logic
+- `roguelike/scripted_ai.py` + `roguelike/ai_scripts/*.pbl` — monster AI (see below)
+- `tests/` — pytest suite for map generation, combat, entities, game logic, and AI
+
+## Monster AI is scripted, not hardcoded
+
+Each monster species' behavior — when it attacks, chases, flees, or just
+wanders — is a `decide(dx, dy, dist2, hp_frac, roll)` function written in
+[pebble](../pebble), a small language also built in this folder, and run
+through [pebble-py](../pebble-py), a PyO3 binding for pebble's embedding
+API. The scripts live in `roguelike/ai_scripts/`: `rat.pbl` is skittish and
+flees once hurt, `goblin.pbl` is cautious, `orc.pbl` and `troll.pbl` never
+flee, and `dungeon_lord.pbl` is the boss. Edit one of those files and
+monster behavior changes — no Python or Rust edits needed.
+
+This needs the native `pebble_py` extension built once:
+
+```
+cd ../pebble-py
+python3 -m venv ../roguelike/.venv   # if you don't already have one
+source ../roguelike/.venv/bin/activate
+pip install maturin
+maturin develop --release
+```
+
+If `pebble_py` isn't built, the game still runs — `scripted_ai.py` falls
+back to simple hardcoded chase/wander behavior and logs nothing about it,
+so this is optional, not a hard dependency.
 
 ## Tests
 

@@ -2,7 +2,7 @@
 can be driven and tested headlessly."""
 import random
 
-from . import mapgen
+from . import mapgen, scripted_ai
 from .combat import resolve_attack
 from .entities import Player, make_boss, make_item, make_monster
 
@@ -195,25 +195,44 @@ class Game:
         for monster in self.monsters:
             if not monster.alive:
                 continue
-            dist2 = (monster.x - self.player.x) ** 2 + (monster.y - self.player.y) ** 2
+            dx = self.player.x - monster.x
+            dy = self.player.y - monster.y
+            dist2 = dx * dx + dy * dy
+            hp_frac = monster.hp / monster.max_hp if monster.max_hp else 0.0
+            action = scripted_ai.decide(monster.name, dx, dy, dist2, hp_frac, self.rng.random())
 
-            if dist2 <= 1:
+            if action == "attack" and dist2 <= 2:
                 damage, died = resolve_attack(monster, self.player, self.rng)
                 self.log(f"The {monster.name} hits you for {damage}.")
                 if died:
                     self.log("You die...")
                     self.game_over = True
                     return
-                continue
-
-            if dist2 <= VIEW_RADIUS * VIEW_RADIUS:
+            elif action == "flee":
+                self._step_monster_away_from_player(monster)
+            elif action == "advance":
                 self._step_monster_toward_player(monster)
-            elif self.rng.random() < 0.3:
+            elif action == "wander":
                 self._step_monster_random(monster)
+            # "wait", or "attack" called from out of range: no-op this turn.
 
     def _step_monster_toward_player(self, monster):
         dx = (self.player.x > monster.x) - (self.player.x < monster.x)
         dy = (self.player.y > monster.y) - (self.player.y < monster.y)
+        candidates = [(monster.x + dx, monster.y + dy), (monster.x + dx, monster.y), (monster.x, monster.y + dy)]
+        for nx, ny in candidates:
+            if (nx, ny) == (monster.x, monster.y):
+                continue
+            if self.is_walkable(nx, ny) and not self._monster_at(nx, ny) and (nx, ny) != (self.player.x, self.player.y):
+                monster.x, monster.y = nx, ny
+                return
+
+    def _step_monster_away_from_player(self, monster):
+        dx = (monster.x > self.player.x) - (monster.x < self.player.x)
+        dy = (monster.y > self.player.y) - (monster.y < self.player.y)
+        if dx == 0 and dy == 0:
+            self._step_monster_random(monster)
+            return
         candidates = [(monster.x + dx, monster.y + dy), (monster.x + dx, monster.y), (monster.x, monster.y + dy)]
         for nx, ny in candidates:
             if (nx, ny) == (monster.x, monster.y):

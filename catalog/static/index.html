@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Catalog</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="drawer">
+    <header class="masthead">
+      <div class="mark">CATALOG</div>
+      <div class="sub">a reading list, kept like an index file</div>
+    </header>
+
+    <section class="card blank-card">
+      <div class="card-number" id="next-number">No. —</div>
+      <form id="add-form">
+        <label>title
+          <input type="text" name="title" required>
+        </label>
+        <label>url
+          <input type="text" name="url" placeholder="https://" required>
+        </label>
+        <div class="row">
+          <label class="tag-field">tag
+            <input type="text" name="tag" placeholder="essay, paper, later…">
+          </label>
+        </div>
+        <label>note
+          <textarea name="note" rows="2" placeholder="why this is here"></textarea>
+        </label>
+        <button type="submit">file it</button>
+      </form>
+    </section>
+
+    <div class="index" id="index"></div>
+
+    <footer class="colophon">
+      <span id="count">0 entries</span> &middot; sorted newest first
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

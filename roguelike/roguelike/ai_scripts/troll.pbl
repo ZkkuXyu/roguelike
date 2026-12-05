@@ -1,0 +1,14 @@
+# Slow and relentless: never flees, and is in no hurry to close the last
+# few steps once it's noticed you.
+let decide = fn(dx, dy, dist2, hp_frac, roll) {
+    if (dist2 <= 2) {
+        return "attack"
+    }
+    if (dist2 <= 36) {
+        if (roll < 0.2) {
+            return "wait"
+        }
+        return "advance"
+    }
+    return "wait"
+}

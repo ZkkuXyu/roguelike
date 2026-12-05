@@ -1,0 +1,17 @@
+# Cautious: commits to the chase once it notices you, but still breaks
+# off if the fight turns badly against it.
+let decide = fn(dx, dy, dist2, hp_frac, roll) {
+    if (dist2 <= 2) {
+        if (hp_frac < 0.2) {
+            return "flee"
+        }
+        return "attack"
+    }
+    if (dist2 <= 36) {
+        return "advance"
+    }
+    if (roll < 0.3) {
+        return "wander"
+    }
+    return "wait"
+}

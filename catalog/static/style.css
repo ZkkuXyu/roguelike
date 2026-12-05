@@ -1,0 +1,227 @@
+:root {
+  --paper: #f1ead9;
+  --paper-dark: #e8dec7;
+  --ink: #2b2620;
+  --ink-soft: #5a5244;
+  --rule: #c7b896;
+  --red: #9c3b2b;
+  --blue: #345070;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper-dark);
+  color: var(--ink);
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  line-height: 1.45;
+}
+
+.drawer {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 2rem 3.2rem;
+  background: var(--paper);
+  min-height: 100vh;
+  position: relative;
+  border-left: 3px solid var(--red);
+  border-right: 1px solid var(--rule);
+}
+
+.masthead {
+  margin-bottom: 2rem;
+}
+
+.mark {
+  font-size: 1.1rem;
+  letter-spacing: 0.3em;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sub {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin-top: 0.3rem;
+  letter-spacing: 0.02em;
+}
+
+.card {
+  border: 1px solid var(--rule);
+  background: #fbf7ec;
+  padding: 1rem 1.1rem 1.2rem;
+  position: relative;
+}
+
+.blank-card {
+  margin-bottom: 2.2rem;
+}
+
+.card-number {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.8rem;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+#add-form label {
+  display: block;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  text-transform: lowercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  margin-top: 0.7rem;
+}
+
+#add-form input,
+#add-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  background: transparent;
+  font-family: Georgia, serif;
+  font-size: 0.95rem;
+  color: var(--ink);
+  padding: 0.2rem 0.1rem;
+  resize: vertical;
+}
+
+#add-form input:focus,
+#add-form textarea:focus {
+  outline: none;
+  border-bottom: 1px solid var(--red);
+}
+
+#add-form .row {
+  display: flex;
+  gap: 1rem;
+}
+
+#add-form button {
+  margin-top: 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+#add-form button:hover {
+  background: var(--red);
+}
+
+.index {
+  display: flex;
+  flex-direction: column;
+}
+
+.entry {
+  padding: 0.9rem 0;
+  border-bottom: 1px dotted var(--rule);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.75rem;
+  align-items: start;
+}
+
+.entry.is-read {
+  opacity: 0.5;
+}
+
+.entry.is-read .entry-title {
+  text-decoration: line-through;
+  text-decoration-color: var(--rule);
+}
+
+.entry-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.entry-title a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--blue);
+}
+
+.entry-title a:hover {
+  color: var(--blue);
+}
+
+.entry-meta {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.entry-note {
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  margin-top: 0.15rem;
+  grid-column: 1 / -1;
+}
+
+.entry-tag {
+  display: inline-block;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  color: var(--red);
+  border: 1px solid var(--red);
+  padding: 0.05rem 0.35rem;
+  margin-top: 0.3rem;
+}
+
+.entry-actions {
+  grid-column: 1 / -1;
+  margin-top: 0.4rem;
+  display: flex;
+  gap: 0.9rem;
+}
+
+.entry-actions button {
+  background: none;
+  border: none;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+}
+
+.entry-actions button:hover {
+  color: var(--red);
+}
+
+.colophon {
+  margin-top: 2rem;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.empty-note {
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  padding: 1.5rem 0;
+  text-align: center;
+}

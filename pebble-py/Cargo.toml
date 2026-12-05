@@ -1,0 +1,12 @@
+[package]
+name = "pebble-py"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "pebble_py"
+crate-type = ["cdylib"]
+
+[dependencies]
+pebble = { path = "../pebble" }
+pyo3 = { version = "0.27", features = ["extension-module"] }

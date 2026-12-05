@@ -1,0 +1,14 @@
+# The boss: always closes in, never flees, and gets more insistent about
+# pursuing (rather than idling) once it's badly hurt.
+let decide = fn(dx, dy, dist2, hp_frac, roll) {
+    if (dist2 <= 2) {
+        return "attack"
+    }
+    if (hp_frac < 0.3) {
+        return "advance"
+    }
+    if (dist2 <= 64) {
+        return "advance"
+    }
+    return "wait"
+}

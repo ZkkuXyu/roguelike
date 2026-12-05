@@ -1,0 +1,13 @@
+# Aggressive: wide aggro range, never flees regardless of how hurt it is.
+let decide = fn(dx, dy, dist2, hp_frac, roll) {
+    if (dist2 <= 2) {
+        return "attack"
+    }
+    if (dist2 <= 49) {
+        return "advance"
+    }
+    if (roll < 0.3) {
+        return "wander"
+    }
+    return "wait"
+}
