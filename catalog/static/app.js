@@ -2,20 +2,74 @@ const indexEl = document.getElementById("index");
 const countEl = document.getElementById("count");
 const nextNumberEl = document.getElementById("next-number");
 const form = document.getElementById("add-form");
+const filterScriptEl = document.getElementById("filter-script");
+const filterErrorEl = document.getElementById("filter-error");
+const applyFilterBtn = document.getElementById("apply-filter");
+const filterPresetsEl = document.getElementById("filter-presets");
+
+const PRESET_SCRIPTS = {
+  unread: 'let matches = fn(title, url, note, tag, read) { return !read }',
+  read: 'let matches = fn(title, url, note, tag, read) { return read }',
+};
+
+// null when no filter is applied (showing everything).
+let activeFilterScript = null;
 
 async function loadEntries() {
   const res = await fetch("/api/entries");
   const entries = await res.json();
-  render(entries);
+  return entries;
 }
 
-function render(entries) {
+async function applyFilter(script) {
+  const res = await fetch("/api/entries/filter", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ script }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+    throw new Error(body.error || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+// Reloads and renders whatever should currently be on screen: the active
+// filter's results if one is set, otherwise everything. Called after every
+// mutation (add/toggle/delete) so the view stays consistent with the
+// current filter instead of silently reverting to "show all".
+async function refresh() {
+  if (activeFilterScript === null) {
+    showFilterError(null);
+    render(await loadEntries(), null);
+    return;
+  }
+  try {
+    const matched = await applyFilter(activeFilterScript);
+    showFilterError(null);
+    const total = (await loadEntries()).length;
+    render(matched, total);
+  } catch (err) {
+    showFilterError(err.message);
+  }
+}
+
+function showFilterError(message) {
+  if (message) {
+    filterErrorEl.textContent = message;
+    filterErrorEl.hidden = false;
+  } else {
+    filterErrorEl.hidden = true;
+  }
+}
+
+function render(entries, totalWhenFiltered) {
   indexEl.innerHTML = "";
 
   if (entries.length === 0) {
     const empty = document.createElement("div");
     empty.className = "empty-note";
-    empty.textContent = "the drawer is empty";
+    empty.textContent = totalWhenFiltered === null ? "the drawer is empty" : "nothing matches this filter";
     indexEl.appendChild(empty);
   }
 
@@ -23,8 +77,10 @@ function render(entries) {
     indexEl.appendChild(buildEntry(entry));
   }
 
-  countEl.textContent = `${entries.length} entr${entries.length === 1 ? "y" : "ies"}`;
-  nextNumberEl.textContent = `No. ${entries.length + 1}`;
+  countEl.textContent = totalWhenFiltered === null
+    ? `${entries.length} entr${entries.length === 1 ? "y" : "ies"}`
+    : `${entries.length} of ${totalWhenFiltered} match`;
+  nextNumberEl.textContent = `No. ${(totalWhenFiltered ?? entries.length) + 1}`;
 }
 
 function buildEntry(entry) {
@@ -68,7 +124,7 @@ function buildEntry(entry) {
   toggleBtn.textContent = entry.read ? "mark unread" : "mark read";
   toggleBtn.addEventListener("click", async () => {
     await fetch(`/api/entries/${entry.id}/toggle`, { method: "POST" });
-    loadEntries();
+    refresh();
   });
   actions.appendChild(toggleBtn);
 
@@ -76,7 +132,7 @@ function buildEntry(entry) {
   deleteBtn.textContent = "withdraw";
   deleteBtn.addEventListener("click", async () => {
     await fetch(`/api/entries/${entry.id}`, { method: "DELETE" });
-    loadEntries();
+    refresh();
   });
   actions.appendChild(deleteBtn);
 
@@ -100,7 +156,26 @@ form.addEventListener("submit", async (e) => {
     body: JSON.stringify(payload),
   });
   form.reset();
-  loadEntries();
+  refresh();
 });
 
-loadEntries();
+filterPresetsEl.addEventListener("click", (e) => {
+  const preset = e.target.dataset.preset;
+  if (!preset) return;
+  if (preset === "all") {
+    activeFilterScript = null;
+    filterScriptEl.value = "";
+  } else {
+    activeFilterScript = PRESET_SCRIPTS[preset];
+    filterScriptEl.value = activeFilterScript;
+  }
+  refresh();
+});
+
+applyFilterBtn.addEventListener("click", () => {
+  const script = filterScriptEl.value.trim();
+  activeFilterScript = script === "" ? null : script;
+  refresh();
+});
+
+refresh();

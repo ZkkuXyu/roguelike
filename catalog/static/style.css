@@ -121,6 +121,87 @@ body {
   background: var(--red);
 }
 
+.filter-card {
+  margin-bottom: 1.6rem;
+}
+
+.filter-presets {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.filter-presets button {
+  background: none;
+  border: 1px solid var(--rule);
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0.25rem 0.6rem;
+}
+
+.filter-presets button:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.filter-card label {
+  display: block;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.68rem;
+  text-transform: lowercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  margin-top: 0.7rem;
+}
+
+.filter-card textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  border: 1px solid var(--rule);
+  background: var(--paper-dark);
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.78rem;
+  color: var(--ink);
+  padding: 0.4rem 0.5rem;
+  resize: vertical;
+}
+
+.filter-card textarea:focus {
+  outline: none;
+  border-color: var(--red);
+}
+
+.filter-card .row {
+  margin-top: 0.6rem;
+}
+
+.filter-card button[type="button"]#apply-filter {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.filter-card button[type="button"]#apply-filter:hover {
+  background: var(--red);
+}
+
+.filter-error {
+  margin-top: 0.6rem;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  color: var(--red);
+}
+
 .index {
   display: flex;
   flex-direction: column;

@@ -33,6 +33,23 @@
       </form>
     </section>
 
+    <section class="card filter-card">
+      <div class="card-number">FILTER</div>
+      <div class="filter-presets" id="filter-presets">
+        <button type="button" data-preset="all">all</button>
+        <button type="button" data-preset="unread">unread</button>
+        <button type="button" data-preset="read">read</button>
+      </div>
+      <label>or write your own
+        <textarea id="filter-script" rows="2" spellcheck="false"
+          placeholder='let matches = fn(title, url, note, tag, read) { return tag == &quot;rust&quot; and !read }'></textarea>
+      </label>
+      <div class="row">
+        <button type="button" id="apply-filter">apply</button>
+      </div>
+      <div class="filter-error" id="filter-error" hidden></div>
+    </section>
+
     <div class="index" id="index"></div>
 
     <footer class="colophon">
